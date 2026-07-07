@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SEA Talent Portal — Sourcing & Supply Benchmarking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel-2:#1c2330; --line:#2a3342;
+    --ink:#e6edf3; --muted:#8b97a7; --faint:#5c6b7e;
+    --brand:#4c8dff; --brand-2:#7c5cff;
+    --good:#2ec88a; --warn:#f0b429; --bad:#f0616d;
+    --chip:#20293a;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%, #182235 0%, var(--bg) 55%);
+    color:var(--ink); min-height:100vh; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--brand);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1240px;margin:0 auto;padding:24px 22px 80px}
+
+  /* Header */
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:13px}
+  .logo{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    display:grid;place-items:center;font-weight:800;font-size:19px;color:#fff;box-shadow:0 6px 24px rgba(76,141,255,.35)}
+  .brand h1{font-size:18px;margin:0;letter-spacing:-.2px}
+  .brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+  .top-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 15px;border-radius:10px;
+    font-size:13px;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit;display:inline-flex;align-items:center;gap:7px}
+  .btn:hover{border-color:var(--brand);background:var(--panel-2)}
+  .btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand-2));border:none;color:#fff}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent}
+
+  /* Layout */
+  .grid{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+  @media(max-width:940px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:1.3px;color:var(--muted);margin:0 0 14px;font-weight:700}
+
+  /* Config panel */
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600}
+  .field input[type=text], .field select{width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);
+    padding:9px 11px;border-radius:9px;font-size:13.5px;font-family:inherit}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--brand)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tag{background:var(--chip);border:1px solid var(--line);padding:4px 9px;border-radius:20px;font-size:11.5px;color:var(--ink);display:flex;align-items:center;gap:6px}
+  .tag b{font-weight:600}
+  .tag .x{cursor:pointer;color:var(--faint);font-weight:700}
+  .tag .x:hover{color:var(--bad)}
+
+  /* Weights */
+  .weights .wrow{margin-bottom:13px}
+  .weights .wtop{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}
+  .weights .wtop b{color:var(--ink);font-weight:600}
+  .weights .wval{color:var(--brand);font-weight:700;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--brand);height:5px}
+  .wsum{font-size:11.5px;color:var(--faint);margin-top:4px;text-align:right}
+  .preset-note{font-size:11px;color:var(--faint);margin-top:6px;line-height:1.5}
+
+  /* Scorecard */
+  .sc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:8px}
+  .sc-head .sub{font-size:12.5px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{ text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);
+    padding:8px 8px;border-bottom:1px solid var(--line);font-weight:700;white-space:nowrap}
+  th.num,td.num{text-align:center}
+  td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr.crow{cursor:pointer;transition:.12s}
+  tr.crow:hover{background:var(--panel-2)}
+  .country{display:flex;align-items:center;gap:9px;font-weight:600}
+  .flag{font-size:17px}
+  .cell-in{width:42px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);text-align:center;
+    padding:5px 0;border-radius:7px;font-size:13px;font-family:inherit;font-variant-numeric:tabular-nums}
+  .cell-in:focus{outline:none;border-color:var(--brand)}
+  .score-wrap{display:flex;align-items:center;gap:9px;min-width:120px}
+  .score-bar{flex:1;height:7px;border-radius:5px;background:var(--panel-2);overflow:hidden}
+  .score-fill{height:100%;border-radius:5px}
+  .score-val{font-weight:700;font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+  .rank{width:22px;height:22px;border-radius:6px;background:var(--chip);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--muted)}
+  .rank.top{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff}
+  .badge{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600;white-space:nowrap}
+  .b-sourced{background:rgba(46,200,138,.14);color:var(--good)}
+  .b-prior{background:rgba(240,180,41,.14);color:var(--warn)}
+
+  /* Detail drawer */
+  .detail{display:none;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px}
+  .detail.open{display:block;animation:fade .2s}
+  @keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+  .detail h3{margin:0 0 3px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .detail .ev{font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.5}
+  .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){.dgrid{grid-template-columns:1fr}}
+  .dblock h4{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint);margin:0 0 8px}
+  .chiplist{display:flex;flex-wrap:wrap;gap:6px}
+  .chiplist span{background:var(--chip);border:1px solid var(--line);padding:4px 9px;border-radius:7px;font-size:12px}
+  .kv{display:flex;gap:8px;font-size:12.5px;margin-bottom:5px}
+  .kv b{color:var(--muted);font-weight:600;min-width:78px}
+
+  /* Brief */
+  .brief h2{margin-bottom:12px}
+  .rec{background:linear-gradient(135deg,rgba(76,141,255,.12),rgba(124,92,255,.10));border:1px solid rgba(76,141,255,.3);
+    border-radius:12px;padding:15px 16px;font-size:13.5px;line-height:1.6;margin-bottom:16px}
+  .rec b{color:#fff}
+  .brief ol{margin:0;padding-left:20px}
+  .brief ol li{margin-bottom:9px;font-size:13px;line-height:1.55}
+  .risk{margin-top:14px;padding:12px 14px;border-left:3px solid var(--warn);background:rgba(240,180,41,.07);border-radius:0 8px 8px 0;font-size:12.5px;line-height:1.55}
+  .risk b{color:var(--warn)}
+
+  .note{font-size:11.5px;color:var(--faint);line-height:1.55;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+  .note b{color:var(--muted)}
+  .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-right:6px;vertical-align:middle}
+
+  .stack{display:flex;flex-direction:column;gap:20px}
+  @media print{
+    body{background:#fff;color:#000}
+    .no-print{display:none!important}
+    .card{border:1px solid #ccc;break-inside:avoid}
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">SE</div>
+      <div>
+        <h1>SEA Talent Portal</h1>
+        <p>AI-assisted sourcing &amp; talent-supply benchmarking · Tech / Product / Design</p>
+      </div>
+    </div>
+    <div class="top-actions no-print">
+      <button class="btn ghost" id="resetBtn">↺ Reset data</button>
+      <button class="btn" id="exportBtn">⇩ Export brief (.md)</button>
+      <button class="btn primary" id="printBtn">⎙ Print / PDF</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- LEFT: config -->
+    <div class="stack no-print">
+      <div class="card">
+        <h2>Role spec</h2>
+        <div class="field">
+          <label>Role title</label>
+          <input type="text" id="roleTitle" value="Senior Product Designer" />
+        </div>
+        <div class="field">
+          <label>Role archetype (loads seed data)</label>
+          <select id="archetype">
+            <option value="product-designer">Product Designer — sourced</option>
+            <option value="software-engineer">Software Engineer — priors</option>
+            <option value="product-manager">Product Manager — priors</option>
+          </select>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Seniority</label>
+            <select id="seniority">
+              <option>Mid</option><option selected>Senior</option><option>Staff / Lead</option><option>Head / Director</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Volume</label>
+            <select id="volume">
+              <option selected>1–3 hires</option><option>4–10 hires</option><option>Team (10+)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Work model</label>
+            <select id="workModel">
+              <option selected>Relocation + remote</option><option>Relocation only</option><option>Remote only</option><option>On-site local</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Destination</label>
+            <select id="destination">
+              <option selected>Cross-border → EU</option><option>Cross-border → Gulf</option><option>Cross-border → other</option><option>Within SEA</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Must-have skills</label>
+          <input type="text" id="stackInput" placeholder="Type a skill, press Enter" />
+          <div class="tags" id="stackTags"></div>
+        </div>
+      </div>
+
+      <div class="card weights">
+        <h2>Supply-score weights</h2>
+        <div class="wrow">
+          <div class="wtop"><b>Pool depth</b><span class="wval" id="w-pool-v">35%</span></div>
+          <input type="range" id="w-pool" min="0" max="100" value="35" />
+        </div>
+        <div class="wrow">
+          <div class="wtop"><b>Scarcity (availability)</b><span class="wval" id="w-scarcity-v">20%</span></div>
+          <input type="range" id="w-scarcity" min="0" max="100" value="20" />
+        </div>
+        <div class="wrow">
+          <div class="wtop"><b>Competition (uncontested)</b><span class="wval" id="w-competition-v">15%</span></div>
+          <input type="range" id="w-competition" min="0" max="100" value="15" />
+        </div>
+        <div class="wrow">
+          <div class="wtop"><b>Mobility (English + relocation)</b><span class="wval" id="w-mobility-v">30%</span></div>
+          <input type="range" id="w-mobility" min="0" max="100" value="30" />
+        </div>
+        <div class="wsum" id="wsum">Raw sum: 100% · normalized in scoring</div>
+        <div class="preset-note">Tip: for EU/Gulf cross-border, push <b>Mobility</b> up — English is usually the gating variable, not craft.</div>
+      </div>
+    </div>
+
+    <!-- RIGHT: scorecard + brief -->
+    <div class="stack">
+      <div class="card">
+        <div class="sc-head">
+          <h2 style="margin:0">Talent-supply scorecard</h2>
+          <div class="sub">Scores 1–5 · editable · click a row for detail</div>
+        </div>
+        <div style="overflow-x:auto">
+        <table id="scoreTable">
+          <thead>
+            <tr>
+              <th>#</th><th>Country</th>
+              <th class="num">Pool</th><th class="num">Scarcity</th><th class="num">Compet.</th><th class="num">Mobility</th>
+              <th>Supply score</th><th>Source</th>
+            </tr>
+          </thead>
+          <tbody id="scoreBody"></tbody>
+        </table>
+        </div>
+        <div class="detail" id="detail"></div>
+      </div>
+
+      <div class="card brief">
+        <h2>Generated sourcing brief</h2>
+        <div class="rec" id="recBox"></div>
+        <h4 style="font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint);margin:0 0 10px">Where to source — priority order</h4>
+        <ol id="sourceList"></ol>
+        <div class="risk" id="riskBox"></div>
+        <div class="note">
+          <span class="live-dot"></span><b>Live data:</b> scores seeded from a WebSearch benchmarking run (Jul 2026) — job-board demand proxies, EF English Index 2025, and 2024–25 layoff signals. Named candidate shortlists require <b>Nimble talent-sourcing</b> (connect via <code>/mcp</code>). Product Designer scores are <b>sourced</b>; other archetypes are <b>priors — edit before you trust them</b>. Your edits &amp; config auto-save to this browser.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- Seed data ---------- */
+const FLAGS={Indonesia:"🇮🇩",Philippines:"🇵🇭",Vietnam:"🇻🇳",Malaysia:"🇲🇾",Thailand:"🇹🇭",Singapore:"🇸🇬"};
+
+const ARCHETYPES={
+ "product-designer":{sourced:true, defaultStack:["Figma","Design systems","End-to-end product ownership"], data:[
+  {c:"Indonesia",pool:5,scarcity:5,competition:4,mobility:3,english:"Moderate · EF ~500 band",hubs:"Jakarta, Bandung",
+   ev:"2024–25 GoTo (~600) & Tokopedia (~420–840) cuts freed senior ex-unicorn designers into the market; largest population & maturing scene.",
+   poach:["GoTo / Gojek","Tokopedia","Traveloka","Blibli","Bukalapak","Xendit","Ajaib","Flip"],
+   channels:["LinkedIn 'open to work' ex-unicorn filter","layoffs.fyi + ecommurz flow lists","Jakarta design meetups","Dribbble/Behance ID"]},
+  {c:"Philippines",pool:4,scarcity:4,competition:3,mobility:5,english:"High · EF 569 (#2 Asia)",hubs:"Metro Manila, Cebu",
+   ev:"UXPH is the region's largest design community (Manila/Cebu/Davao events 200+); ~352 open UX roles; highest relocation readiness.",
+   poach:["GCash","Maya","Kumu","Sprout Solutions","PDAX","Makati/BGC studios"],
+   channels:["UXPH community + conferences","IxDF Manila / Cebu groups","Dribbble/Behance Manila","UP & DLSU pipelines"]},
+  {c:"Vietnam",pool:5,scarcity:4,competition:4,mobility:3,english:"Moderate · EF 500 — the risk",hubs:"HCMC, Hanoi, Da Nang",
+   ev:"Largest & fastest-growing pool (design market +35% in 2025); strong product/design growth; high relocation appetite.",
+   poach:["MoMo","VNG","Tiki","Sky Mavis","Katalon","Got It","FPT"],
+   channels:["LinkedIn (screen English on call 1)","Behance/Dribbble Vietnam","Local design communities / GDG"]},
+  {c:"Malaysia",pool:4,scarcity:3,competition:3,mobility:5,english:"Highest · EF 581 (#1 Asia)",hubs:"Kuala Lumpur, Penang",
+   ev:"Top English in Asia, multilingual, relocation-ready — but ~852 open product-designer roles + Singapore pull make it contested.",
+   poach:["Grab","BigPay","StashAway","Setel","iPrice","Standard Chartered Nexus"],
+   channels:["LinkedIn","uiuxjobsboard.com MY","KL design meetups"]},
+  {c:"Thailand",pool:3,scarcity:4,competition:4,mobility:2,english:"Lower · cross-border constraint",hubs:"Bangkok",
+   ev:"Smaller internationally-ready pool (~45–68 product-designer roles); English (sometimes EN/Mandarin) is the gate for EU placement.",
+   poach:["LINE MAN Wongnai","Ascend / TrueMoney","SCB Tech","Agoda BKK"],
+   channels:["LinkedIn","Jobsdb TH","Bangkok product/design meetups"]},
+  {c:"Singapore",pool:4,scarcity:2,competition:1,mobility:3,english:"Native",hubs:"Singapore",
+   ev:"Deepest product maturity but most contested (159 open senior roles, ~40% unfilled) & priciest; low relocation appetite — already global.",
+   poach:["Grab","Sea / Shopee","GovTech","Wise","Airwallex"],
+   channels:["LinkedIn","startup.jobs SG","local product/design meetups"]}
+ ]},
+ "software-engineer":{sourced:false, defaultStack:["React/Node","Cloud","System design"], data:[
+  {c:"Vietnam",pool:5,scarcity:4,competition:3,mobility:3,english:"Moderate · EF 500",hubs:"HCMC, Hanoi, Da Nang",ev:"PRIOR — verify. Deepest & fastest-growing eng pool in SEA; strong back-end/mobile.",poach:["FPT","VNG","MoMo","Axon","KMS"],channels:["GitHub by location","LinkedIn","Viblo / local dev communities"]},
+  {c:"Philippines",pool:4,scarcity:4,competition:3,mobility:5,english:"High · EF 569",hubs:"Manila, Cebu",ev:"PRIOR — verify. Deep pool, best English, strong front-end/QA/support-eng.",poach:["GCash","Maya","Kumu","Sprout"],channels:["GitHub","LinkedIn","DevCon PH"]},
+  {c:"Indonesia",pool:5,scarcity:4,competition:4,mobility:3,english:"Moderate",hubs:"Jakarta, Bandung",ev:"PRIOR — verify. Large mid-level eng pool; ex-unicorn seniors available post-layoff.",poach:["GoTo","Traveloka","Blibli","Xendit"],channels:["GitHub","LinkedIn","Jakarta dev meetups"]},
+  {c:"Malaysia",pool:4,scarcity:3,competition:3,mobility:5,english:"Highest · EF 581",hubs:"KL, Penang",ev:"PRIOR — verify. Solid multilingual eng, relocation-ready.",poach:["Grab","BigPay","Setel"],channels:["GitHub","LinkedIn"]},
+  {c:"Thailand",pool:3,scarcity:4,competition:4,mobility:2,english:"Lower",hubs:"Bangkok",ev:"PRIOR — verify. Growing but English-gated for cross-border.",poach:["Agoda","LINE MAN Wongnai","SCB Tech"],channels:["LinkedIn","Jobsdb"]},
+  {c:"Singapore",pool:4,scarcity:2,competition:1,mobility:3,english:"Native",hubs:"Singapore",ev:"PRIOR — verify. Deep senior eng, most contested & priciest.",poach:["Grab","Sea","GovTech","Wise"],channels:["GitHub","LinkedIn","startup.jobs"]}
+ ]},
+ "product-manager":{sourced:false, defaultStack:["Discovery","Roadmapping","Data/analytics"], data:[
+  {c:"Singapore",pool:5,scarcity:2,competition:1,mobility:4,english:"Native",hubs:"Singapore",ev:"PRIOR — verify. Deepest senior PM pool & maturity; contested & pricey but globally fluent.",poach:["Grab","Sea","Stripe","Wise","GovTech"],channels:["LinkedIn","product meetups"]},
+  {c:"Indonesia",pool:4,scarcity:4,competition:3,mobility:3,english:"Moderate",hubs:"Jakarta",ev:"PRIOR — verify. Ex-unicorn PMs available post-layoff; strong marketplace/fintech PM depth.",poach:["GoTo","Traveloka","Xendit","Ajaib"],channels:["LinkedIn","Jakarta product meetups"]},
+  {c:"Philippines",pool:3,scarcity:4,competition:3,mobility:5,english:"High · EF 569",hubs:"Manila",ev:"PRIOR — verify. Best English; growing PM pool, thinner at senior.",poach:["GCash","Maya","Kumu"],channels:["LinkedIn","product communities"]},
+  {c:"Vietnam",pool:3,scarcity:4,competition:4,mobility:3,english:"Moderate",hubs:"HCMC, Hanoi",ev:"PRIOR — verify. Emerging PM layer; English varies.",poach:["MoMo","VNG","Tiki"],channels:["LinkedIn"]},
+  {c:"Malaysia",pool:3,scarcity:3,competition:3,mobility:5,english:"Highest · EF 581",hubs:"KL",ev:"PRIOR — verify. Good English/relocation; mid-market PM pool.",poach:["Grab","StashAway","Setel"],channels:["LinkedIn"]},
+  {c:"Thailand",pool:2,scarcity:4,competition:4,mobility:2,english:"Lower",hubs:"Bangkok",ev:"PRIOR — verify. Thin cross-border-ready PM pool.",poach:["Agoda","Ascend","SCB"],channels:["LinkedIn"]}
+ ]}
+};
+
+/* ---------- State ---------- */
+const KEY="sea-portal-v1";
+let state=load()||freshState("product-designer");
+
+function freshState(arch){
+  return {
+    archetype:arch,
+    roleTitle: arch==="product-designer"?"Senior Product Designer":(arch==="software-engineer"?"Senior Software Engineer":"Senior Product Manager"),
+    seniority:"Senior", volume:"1–3 hires", workModel:"Relocation + remote", destination:"Cross-border → EU",
+    stack:[...ARCHETYPES[arch].defaultStack],
+    weights:{pool:35,scarcity:20,competition:15,mobility:30},
+    rows: ARCHETYPES[arch].data.map(d=>({...d})),
+    open:null
+  };
+}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+
+/* ---------- Scoring ---------- */
+function supplyScore(r){
+  const w=state.weights, tot=w.pool+w.scarcity+w.competition+w.mobility||1;
+  const s=(r.pool*w.pool + r.scarcity*w.scarcity + r.competition*w.competition + r.mobility*w.mobility)/tot;
+  return s;
+}
+function scoreColor(s){ // 1..5
+  if(s>=4) return "var(--good)";
+  if(s>=3.2) return "var(--brand)";
+  if(s>=2.5) return "var(--warn)";
+  return "var(--bad)";
+}
+
+/* ---------- Render ---------- */
+function render(){
+  // config inputs
+  el("roleTitle").value=state.roleTitle;
+  el("archetype").value=state.archetype;
+  el("seniority").value=state.seniority;
+  el("volume").value=state.volume;
+  el("workModel").value=state.workModel;
+  el("destination").value=state.destination;
+  renderStack();
+  ["pool","scarcity","competition","mobility"].forEach(k=>{
+    el("w-"+k).value=state.weights[k];
+    el("w-"+k+"-v").textContent=state.weights[k]+"%";
+  });
+  const raw=state.weights.pool+state.weights.scarcity+state.weights.competition+state.weights.mobility;
+  el("wsum").textContent="Raw sum: "+raw+"% · normalized in scoring";
+
+  // scorecard
+  const rows=[...state.rows].map(r=>({...r,_s:supplyScore(r)})).sort((a,b)=>b._s-a._s);
+  const body=el("scoreBody"); body.innerHTML="";
+  const sourced=ARCHETYPES[state.archetype].sourced;
+  rows.forEach((r,i)=>{
+    const tr=document.createElement("tr"); tr.className="crow";
+    const col=scoreColor(r._s), pct=(r._s/5*100).toFixed(0);
+    tr.innerHTML=`
+      <td><div class="rank ${i===0?'top':''}">${i+1}</div></td>
+      <td><div class="country"><span class="flag">${FLAGS[r.c]||"🌏"}</span>${r.c}</div></td>
+      ${["pool","scarcity","competition","mobility"].map(k=>
+        `<td class="num"><input class="cell-in" data-c="${r.c}" data-k="${k}" value="${r[k]}" /></td>`).join("")}
+      <td>
+        <div class="score-wrap">
+          <div class="score-bar"><div class="score-fill" style="width:${pct}%;background:${col}"></div></div>
+          <span class="score-val" style="color:${col}">${r._s.toFixed(2)}</span>
+        </div>
+      </td>
+      <td><span class="badge ${sourced?'b-sourced':'b-prior'}">${sourced?'sourced':'prior'}</span></td>`;
+    tr.addEventListener("click",e=>{ if(e.target.classList.contains("cell-in"))return; toggleDetail(r.c); });
+    body.appendChild(tr);
+  });
+  // cell edits
+  document.querySelectorAll(".cell-in").forEach(inp=>{
+    inp.addEventListener("click",e=>e.stopPropagation());
+    inp.addEventListener("change",()=>{
+      let v=Math.max(1,Math.min(5,parseFloat(inp.value)||1));
+      const row=state.rows.find(x=>x.c===inp.dataset.c); row[inp.dataset.k]=v;
+      save(); render();
+    });
+  });
+
+  renderDetail(rows);
+  renderBrief(rows);
+  save();
+}
+
+function renderStack(){
+  const box=el("stackTags"); box.innerHTML="";
+  state.stack.forEach((s,i)=>{
+    const t=document.createElement("span"); t.className="tag";
+    t.innerHTML=`<b>${s}</b><span class="x" data-i="${i}">✕</span>`;
+    t.querySelector(".x").addEventListener("click",()=>{state.stack.splice(i,1);save();renderStack()});
+    box.appendChild(t);
+  });
+}
+
+function toggleDetail(c){ state.open = state.open===c?null:c; save(); render(); }
+
+function renderDetail(rows){
+  const d=el("detail");
+  if(!state.open){ d.className="detail"; d.innerHTML=""; return; }
+  const r=rows.find(x=>x.c===state.open); if(!r){d.className="detail";return;}
+  d.className="detail open";
+  d.innerHTML=`
+    <h3><span class="flag">${FLAGS[r.c]}</span>${r.c} <span style="color:var(--faint);font-weight:500;font-size:12.5px">· ${r.hubs}</span></h3>
+    <p class="ev">${r.ev}</p>
+    <div class="dgrid">
+      <div class="dblock">
+        <h4>Poach list — where this talent concentrates</h4>
+        <div class="chiplist">${r.poach.map(p=>`<span>${p}</span>`).join("")}</div>
+      </div>
+      <div class="dblock">
+        <h4>Sourcing channels</h4>
+        <div class="chiplist">${r.channels.map(p=>`<span>${p}</span>`).join("")}</div>
+      </div>
+    </div>
+    <div style="margin-top:14px" class="dblock">
+      <h4>Signals</h4>
+      <div class="kv"><b>English</b>${r.english}</div>
+      <div class="kv"><b>Pool depth</b>${r.pool}/5 &nbsp;·&nbsp; <b style="min-width:0">Scarcity</b>${r.scarcity}/5 &nbsp;·&nbsp; <b style="min-width:0">Competition</b>${r.competition}/5 &nbsp;·&nbsp; <b style="min-width:0">Mobility</b>${r.mobility}/5</div>
+    </div>`;
+}
+
+function renderBrief(rows){
+  const top=rows.slice(0,3), title=state.roleTitle, dest=state.destination;
+  const t1=top[0], t2=top[1], t3=top[2];
+  // recommendation
+  el("recBox").innerHTML=`<b>Recommendation.</b> For <b>${title}</b> (${dest}, ${state.workModel.toLowerCase()}), source primarily from
+    <b>${t1.c}</b> (supply ${t1._s.toFixed(2)}) and <b>${t2.c}</b> (${t2._s.toFixed(2)}), with <b>${t3.c}</b> (${t3._s.toFixed(2)}) as backstop.
+    ${t1.c==="Indonesia"?"Indonesia's edge is <b>availability</b> — recent layoffs freed senior ex-unicorn talent, ideal for relocation.":""}
+    ${top.some(x=>x.c==="Philippines")?" The Philippines pairs a deep community with the best English + relocation appetite — the safest cross-border bet.":""}`;
+  // source list
+  const sl=el("sourceList"); sl.innerHTML="";
+  top.forEach(r=>{
+    const li=document.createElement("li");
+    li.innerHTML=`<b>${r.c}</b> (${r.hubs}) — poach: ${r.poach.slice(0,4).join(", ")}. Channels: ${r.channels.slice(0,2).join("; ")}.`;
+    sl.appendChild(li);
+  });
+  // risk = lowest-mobility country in top 3, or English note
+  const risky=[...top].sort((a,b)=>a.mobility-b.mobility)[0];
+  el("riskBox").innerHTML=`<b>Flag to the client:</b> English is the gating variable, not craft.
+    ${risky.mobility<=3?`Screen it hard early for <b>${risky.c}</b> (mobility ${risky.mobility}/5 · ${risky.english}).`:`Top markets clear the English bar by default.`}
+    ${dest.includes("EU")?" EU Blue Card (2025) now accepts a 3-yr-experience route with lower salary thresholds — widens who qualifies.":""}`;
+}
+
+/* ---------- Export ---------- */
+function toMarkdown(){
+  const rows=[...state.rows].map(r=>({...r,_s:supplyScore(r)})).sort((a,b)=>b._s-a._s);
+  const w=state.weights;
+  let m=`# SEA Talent Sourcing Brief — ${state.roleTitle}\n`;
+  m+=`Spec: ${state.stack.join(" + ")} · ${state.workModel} · ${state.destination} · ${state.volume} · Run date: ${new Date().toISOString().slice(0,10)}\n`;
+  m+=`Weights: Pool ${w.pool}% · Scarcity ${w.scarcity}% · Competition ${w.competition}% · Mobility ${w.mobility}%\n\n`;
+  m+=`## Talent-Supply Scorecard\n| Country | Pool | Scarcity | Compet. | Mobility | Supply | English | Evidence |\n|---|---|---|---|---|---|---|---|\n`;
+  rows.forEach(r=>{m+=`| ${r.c} | ${r.pool} | ${r.scarcity} | ${r.competition} | ${r.mobility} | ${r._s.toFixed(2)} | ${r.english} | ${r.ev} |\n`;});
+  m+=`\n## Where to Source (top 3)\n`;
+  rows.slice(0,3).forEach(r=>{m+=`- **${r.c}** (${r.hubs}) — poach: ${r.poach.join(", ")}. Channels: ${r.channels.join("; ")}.\n`;});
+  m+=`\n> Candidate shortlist requires Nimble talent-sourcing (live LinkedIn/Behance/Dribbble).\n`;
+  return m;
+}
+function download(name,text){
+  const b=new Blob([text],{type:"text/markdown"}), u=URL.createObjectURL(b);
+  const a=document.createElement("a"); a.href=u; a.download=name; a.click(); URL.revokeObjectURL(u);
+}
+
+/* ---------- Wiring ---------- */
+function el(id){return document.getElementById(id)}
+el("roleTitle").addEventListener("input",e=>{state.roleTitle=e.target.value;save();renderBrief([...state.rows].map(r=>({...r,_s:supplyScore(r)})).sort((a,b)=>b._s-a._s));});
+el("archetype").addEventListener("change",e=>{
+  if(confirm("Load seed data for this archetype? This replaces the current scorecard (your role title & weights are kept).")){
+    const keepW=state.weights, keepTitle=state.roleTitle;
+    state=freshState(e.target.value); state.weights=keepW; render();
+  } else { e.target.value=state.archetype; }
+});
+["seniority","volume","workModel","destination"].forEach(id=>{
+  el(id).addEventListener("change",e=>{state[id]=e.target.value;save();render();});
+});
+el("stackInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target.value.trim()){state.stack.push(e.target.value.trim());e.target.value="";save();renderStack();}
+});
+["pool","scarcity","competition","mobility"].forEach(k=>{
+  el("w-"+k).addEventListener("input",e=>{state.weights[k]=+e.target.value;save();render();});
+});
+el("resetBtn").addEventListener("click",()=>{if(confirm("Reset all data to the seeded benchmark?")){state=freshState(state.archetype);render();}});
+el("exportBtn").addEventListener("click",()=>download("sea-sourcing-brief.md",toMarkdown()));
+el("printBtn").addEventListener("click",()=>window.print());
+
+render();
+</script>
+</body>
+</html>
