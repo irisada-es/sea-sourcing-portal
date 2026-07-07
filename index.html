@@ -15,6 +15,21 @@
     --chip:#20293a;
     --radius:14px;
   }
+  html[data-theme="light"]{
+    --bg:#f4f6fa; --panel:#ffffff; --panel-2:#eef1f6; --line:#dde3ec;
+    --ink:#1b2431; --muted:#5b6b7f; --faint:#8a96a6;
+    --good:#188f60; --warn:#a97a08; --bad:#d04954;
+    --chip:#e9eef6;
+  }
+  html[data-theme="light"] body{
+    background:radial-gradient(1200px 600px at 80% -10%, #e3ebf8 0%, var(--bg) 55%);
+  }
+  html[data-theme="light"] .rec{
+    background:linear-gradient(135deg,rgba(76,141,255,.10),rgba(124,92,255,.08));
+    border-color:rgba(76,141,255,.35);
+  }
+  html[data-theme="light"] .rec b{color:#101827}
+  html[data-theme="light"] .logo{box-shadow:0 6px 20px rgba(76,141,255,.28)}
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
@@ -142,6 +157,7 @@
       </div>
     </div>
     <div class="top-actions no-print">
+      <button class="btn ghost" id="themeBtn" title="Toggle day / night">☀ Day</button>
       <button class="btn ghost" id="resetBtn">↺ Reset data</button>
       <button class="btn" id="exportBtn">⇩ Export brief (.md)</button>
       <button class="btn primary" id="printBtn">⎙ Print / PDF</button>
@@ -490,6 +506,19 @@ el("stackInput").addEventListener("keydown",e=>{
   el("w-"+k).addEventListener("input",e=>{state.weights[k]=+e.target.value;save();render();});
 });
 el("resetBtn").addEventListener("click",()=>{if(confirm("Reset all data to the seeded benchmark?")){state=freshState(state.archetype);render();}});
+
+/* ---------- Theme ---------- */
+const THEME_KEY="sea-portal-theme";
+function applyTheme(t){
+  document.documentElement.dataset.theme=t;
+  el("themeBtn").textContent = t==="light" ? "☾ Night" : "☀ Day";
+  localStorage.setItem(THEME_KEY,t);
+}
+el("themeBtn").addEventListener("click",()=>{
+  applyTheme(document.documentElement.dataset.theme==="light"?"dark":"light");
+});
+applyTheme(localStorage.getItem(THEME_KEY) ||
+  (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
 el("exportBtn").addEventListener("click",()=>download("sea-sourcing-brief.md",toMarkdown()));
 el("printBtn").addEventListener("click",()=>window.print());
 
