@@ -157,7 +157,7 @@
       </div>
     </div>
     <div class="top-actions no-print">
-      <button class="btn ghost" id="themeBtn" title="Toggle day / night">☀ Day</button>
+      <button class="btn ghost" id="themeBtn" title="Toggle day / night">Light</button>
       <button class="btn ghost" id="resetBtn">↺ Reset data</button>
       <button class="btn" id="exportBtn">⇩ Export brief (.md)</button>
       <button class="btn primary" id="printBtn">⎙ Print / PDF</button>
@@ -511,7 +511,7 @@ el("resetBtn").addEventListener("click",()=>{if(confirm("Reset all data to the s
 const THEME_KEY="sea-portal-theme";
 function applyTheme(t){
   document.documentElement.dataset.theme=t;
-  el("themeBtn").textContent = t==="light" ? "☾ Night" : "☀ Day";
+  el("themeBtn").textContent = t==="light" ? "Dark" : "Light";
   localStorage.setItem(THEME_KEY,t);
 }
 el("themeBtn").addEventListener("click",()=>{
